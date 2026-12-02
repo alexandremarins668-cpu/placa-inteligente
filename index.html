@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placa Inteligente Marins</title>
+<meta name="description" content="Placa de balcão com chip de aproximação: seu cliente encosta o celular e avalia seu negócio no Google em segundos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: balcão de loja, direto e confiável, fala com dono de pequeno negócio
+   IDEA: a placa de balcão — tudo gira em torno dela, até virar a placa do próprio cliente com QR
+   PICTURE: celular encostando na placa preta; no fim do quiz, a placa com o nome e o QR do cliente
+   COLOUR and TYPE: preto e branco sobre cinza claro, amarelo só nas estrelas; Archivo
+   LAYOUT: landing curta + quiz em coluna única, uma pergunta por tela, cartões com ícone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e0f11);--card:light-dark(#fff,#17181b);--ink:light-dark(#0d0d0d,#f3f3f3);--mut:light-dark(#5f6368,#a3a6ab);--line:light-dark(#e3e5e8,#2a2c30);--soft:light-dark(#eef0f2,#1f2125);--btn:light-dark(#0d0d0d,#fff);--btnink:light-dark(#fff,#0d0d0d);--star:#f5b301;--ok:#1e8e3e;--err:#d93025}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1160px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:999px;border:0;background:var(--btn);color:var(--btnink);font:700 16px Archivo,sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.full{width:100%}.btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.btn.sm{min-height:44px;padding:0 16px;font-size:14px}
+:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.stars{color:var(--star);letter-spacing:1px;white-space:nowrap}
+.link{background:none;border:0;color:var(--ink);font:600 15px Archivo,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0;min-height:44px}
+/* header */
+.top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:6px max(3vw,10px);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{font-weight:800;font-size:17px;text-decoration:none;line-height:1;text-align:center;justify-self:center}.logo span{font-weight:400}.logo .stars{display:block;font-size:10px;letter-spacing:3px;margin-top:3px}
+.ib{width:44px;height:44px;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:50%;display:grid;place-items:center;text-decoration:none}.ib:hover{background:var(--soft)}
+.ib.wa{justify-self:end;width:auto;padding:0 10px;border-radius:999px;display:flex;gap:6px;font-weight:600;font-size:14px}
+.bar{height:3px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
+/* landing */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800;margin:16px 0 14px}
+.lead{font-size:17px;color:var(--mut);max-width:520px;margin:0 0 22px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.price b{font-size:clamp(32px,4vw,40px);font-weight:800;white-space:nowrap}.price span{color:var(--mut)}
+.pill{display:inline-flex;gap:8px;align-items:center;color:var(--ok);font-size:14px;font-weight:600;margin:10px 0 22px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.fig{position:relative;aspect-ratio:1/.95;background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.wave{animation:pulse 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}.wave.d2{animation-delay:.5s}.wave.d3{animation-delay:1s}
+@keyframes pulse{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800;margin-bottom:8px}
+.sub{color:var(--mut);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h3{font-size:17px;margin:14px 0 4px}.card p{margin:0;color:var(--mut);font-size:15px}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dark{background:var(--btn);color:var(--btnink)}.dark .sub{color:inherit;opacity:.7}.dark .btn{background:var(--btnink);color:var(--btn)}
+.dark .stp{border:1px solid rgba(128,128,128,.35);border-radius:20px;padding:22px}.dark .stp .ico{background:rgba(128,128,128,.2)}.dark .stp p{margin:14px 0 0}
+details{border-bottom:1px solid var(--line);padding:16px 0}summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;line-height:1}details[open] summary::after{content:"–"}details p{color:var(--mut);margin:10px 0 0}
+footer{padding:28px max(5vw,16px);font-size:13px;color:var(--mut);text-align:center}
+/* quiz */
+#quiz{display:none;min-height:100vh}body.q #land,body.q #lhdr{display:none}body.q #quiz{display:block}
+.qb{max-width:560px;margin:0 auto;padding:18px 18px 64px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.chips span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:500}
+.qb h2{font-size:clamp(25px,5.4vw,31px);margin-bottom:6px}
+.qb p.sub{margin:6px 0 20px;font-size:15.5px}
+.fade{animation:fi .3s ease}@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade,.wave{animation:none}}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:12px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:500 16px Archivo,sans-serif;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.opt:hover{border-color:var(--mut)}.opt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.opt .tx{flex:1}.opt .tx small{display:block;color:var(--mut);font-size:13px;font-weight:400;margin-top:2px}
+.rd{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}.opt.on .rd{border-color:var(--ink);background:var(--ink);color:var(--bg)}.rd svg{width:13px;height:13px;stroke-width:3;opacity:0}.opt.on .rd svg{opacity:1}
+.sq{border-radius:6px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;min-height:118px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:500 15px/1.3 Archivo,sans-serif;text-align:left;cursor:pointer}
+.tile:hover{border-color:var(--mut)}.tile.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tile .rd{position:absolute;top:12px;right:12px}
+.serp{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:4px 0 22px}
+.serp .q{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}.serp .q em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--mut)}
+.res{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}.res:last-child{border:0}.res b{font-size:15px}.res .m{color:var(--mut);font-size:13px}.res .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:12px;font-weight:700}
+.res.you{background:light-dark(#fff8e1,#272107)}.res.you .n{background:var(--star);color:#000}
+.timer{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:4px 0 22px}
+.timer .ico{width:58px;height:58px;border-radius:16px}.timer .ico svg{width:28px;height:28px}
+.timer b{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;display:block}
+.timer .done{display:flex;gap:6px;align-items:center;color:var(--ok);font-weight:600;font-size:14px;margin-top:6px;opacity:0;transition:opacity .3s}.timer .done.on{opacity:1}
+.how{display:grid;gap:10px;margin:14px 0 16px}.how div{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.how .ico{position:relative}.how .ico i{position:absolute;top:-6px;left:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 11px/20px Archivo;text-align:center;font-style:normal}
+label.f{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.in{width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;font:16px Archivo,sans-serif;background:var(--card);color:var(--ink);margin-bottom:16px}
+.in:focus{border-color:var(--ink);outline:0}.in.bad{border-color:var(--err)}
+.srch{display:flex;gap:8px;margin-bottom:6px}.srch .in{margin:0}.srch .btn{flex:none;padding:0 22px}
+.err{color:var(--err);font-size:14px;margin:-8px 0 14px;display:none}.err.on{display:block}
+.lbl{font-size:13px;font-weight:700;margin:18px 0 8px}.hint{font-size:12px;color:var(--mut);margin:14px 0 8px}
+.spin{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.loadrow{display:flex;gap:12px;align-items:center;color:var(--mut);padding:18px 4px}
+.ring{position:relative;width:132px;height:132px;margin:24px auto}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800}
+.chk{display:grid;gap:12px;margin:8px 0}.chk div{display:flex;gap:12px;align-items:center;font-weight:500;opacity:.35;transition:opacity .3s}.chk div.on{opacity:1}
+.chk .c{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}.chk div.on .c{background:var(--ok);border-color:var(--ok);color:#fff}.chk .c svg{width:13px;height:13px;stroke-width:3}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.box{border-radius:18px;padding:18px;background:var(--card);border:1px solid var(--line)}.box small{color:var(--mut);font-size:13px}.box b{display:block;font-size:26px;font-weight:800;margin:6px 0 2px;line-height:1.1}
+.box.k{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.box.k small{color:inherit;opacity:.7}.box.k b{font-size:40px}
+.fine{font-size:12.5px;color:var(--mut);margin:0 0 22px}
+/* placa */
+.stage{background:var(--soft);border-radius:24px;padding:28px 16px;display:grid;place-items:center;margin-bottom:14px}
+.plate{width:min(290px,100%);border-radius:22px;padding:22px 20px 18px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);transition:background .3s,color .3s}
+.plate.preta{background:linear-gradient(#1f1f1f,#060606);color:#fff}.plate.branca{background:linear-gradient(#fff,#ecedef);color:#0d0d0d;box-shadow:0 18px 40px rgba(0,0,0,.14),inset 0 0 0 1px #ddd}
+.plate .nm{font-weight:800;font-size:19px;line-height:1.15;overflow-wrap:anywhere}.plate .cta{font-size:13px;opacity:.75;margin:4px 0 8px}.plate .stars{font-size:18px}
+.plate .qr{width:150px;height:150px;margin:14px auto 12px;background:#fff;border-radius:12px;padding:9px;display:grid;place-items:center}.plate .qr canvas,.plate .qr img{width:100%!important;height:100%!important;image-rendering:pixelated}
+.plate .qr.ph{color:#777;font-size:12px;padding:16px;line-height:1.3}
+.plate .nfc{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;opacity:.8}.plate .nfc svg{width:16px;height:16px}
+.plate .g{font-size:11px;opacity:.55;margin-top:8px}
+.lk{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:18px;font-size:13px}.lk code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 20px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer}.seg button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.seg i{width:18px;height:18px;border-radius:50%;border:1px solid var(--mut)}
+.qty{display:flex;align-items:center;gap:14px;margin-bottom:22px}.qty button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}.qty b{font-size:24px;min-width:2ch;text-align:center}.qty span{margin-left:auto;font-weight:700;white-space:nowrap}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 18px;margin-bottom:16px}
+.sum .r{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.sum .r:last-child{border:0}.sum .r span:first-child{color:var(--mut);flex:none}.sum .r span:last-child{text-align:right;font-weight:600}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 2px}.tot b{font-size:32px;font-weight:800;white-space:nowrap}
+.trust{display:grid;gap:8px;margin-top:22px}.trust div{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut)}
+.demo{font-size:12px;background:light-dark(#fff3cd,#3a3000);border-radius:10px;padding:8px 12px;margin-bottom:14px}
+.legal{text-align:center;font-size:12px;color:var(--mut);margin-top:28px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.fig{max-width:520px;width:100%;margin:0 auto}.grid,.steps{grid-template-columns:1fr}}
+@media(min-width:821px) and (max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.tiles,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="top" id="lhdr"><span></span><a class="logo" href="#inicio">Placa<span>Inteligente</span><i class="stars">★★★★★</i></a><a class="ib wa js-wa" href="#" aria-label="WhatsApp"></a></header>
+
+<div id="land">
+  <section class="band" style="padding-top:12px"><div class="wrap hero">
+    <div>
+      <span class="kick" data-ic="nfc">Placa de balcão com chip de aproximação</span>
+      <h1>Seja o negócio mais bem avaliado da sua região no Google</h1>
+      <p class="lead">Quem pesquisa no Google escolhe quem tem mais estrelas. Com a placa no balcão, seu cliente encosta o celular e avalia em segundos.</p>
+      <div class="price"><b class="js-price"></b><span>pagamento único, sem mensalidade</span></div>
+      <div class="pill" data-ic="truck"><span class="js-ship"></span></div>
+      <div><a class="btn" href="#quiz">Quero montar minha placa</a></div>
+      <div class="note">Leva uns 2 minutos e você só paga no final.</div>
+    </div>
+    <div class="fig" aria-label="Celular encostando na placa de avaliação">
+      <svg viewBox="0 0 500 475" role="img">
+        <defs><linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262626"/><stop offset="1" stop-color="#050505"/></linearGradient><linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0d0d0d"/></linearGradient></defs>
+        <ellipse cx="240" cy="436" rx="180" ry="16" fill="#000" opacity=".13"/>
+        <path d="M110 424 L140 112 Q142 96 158 96 L322 96 Q338 96 340 112 L370 424 Z" fill="url(#pl)"/>
+        <path d="M140 112 Q142 96 158 96 L322 96 Q338 96 340 112" fill="none" stroke="#5a5a5a" stroke-width="2"/>
+        <text x="240" y="160" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="800" font-size="26">Gostou?</text>
+        <text x="240" y="188" text-anchor="middle" fill="#bdbdbd" font-family="Archivo" font-size="15">Avalie a gente no Google</text>
+        <text x="240" y="218" text-anchor="middle" fill="#f5b301" font-size="22">★★★★★</text>
+        <g stroke="#fff" fill="none"><circle class="wave" cx="240" cy="300" r="44" stroke-width="3"/><circle class="wave d2" cx="240" cy="300" r="62" stroke-width="2"/><circle class="wave d3" cx="240" cy="300" r="80" stroke-width="1.5"/></g>
+        <circle cx="240" cy="300" r="27" fill="#fff"/><text x="240" y="306" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="15" fill="#0b0b0b">NFC</text>
+        <text x="240" y="396" text-anchor="middle" fill="#8a8a8a" font-family="Archivo" font-size="13">Aproxime o celular aqui</text>
+        <g transform="translate(316 190) rotate(-16)">
+          <rect width="120" height="236" rx="22" fill="url(#ph)"/><rect x="7" y="9" width="106" height="218" rx="16" fill="#fff"/><rect x="43" y="15" width="34" height="8" rx="4" fill="#111"/>
+          <text x="60" y="58" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="11" fill="#111">Avaliar no Google</text>
+          <text x="60" y="84" text-anchor="middle" font-size="17" fill="#f5b301">★★★★★</text>
+          <rect x="18" y="100" width="84" height="8" rx="4" fill="#e6e6e6"/><rect x="18" y="116" width="66" height="8" rx="4" fill="#e6e6e6"/><rect x="18" y="132" width="76" height="8" rx="4" fill="#e6e6e6"/>
+          <rect x="18" y="188" width="84" height="24" rx="12" fill="#111"/><text x="60" y="204" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="10" fill="#fff">Publicar</text>
+        </g>
+      </svg>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <h2>Simples pra você, mais simples pro cliente</h2>
+    <p class="sub">A placa chega pronta, com o link de avaliação do seu negócio já gravado.</p>
+    <div class="grid js-ben"></div>
+  </div></section>
+
+  <section class="band dark"><div class="wrap">
+    <h2>Como o cliente avalia</h2>
+    <p class="sub">Funciona nos celulares atuais, Android e iPhone. E tem QR code para quem preferir.</p>
+    <div class="steps js-steps"></div>
+    <p style="margin:30px 0 0"><a class="btn" href="#quiz">Montar minha placa</a></p>
+  </div></section>
+
+  <section class="band"><div class="wrap" style="max-width:760px">
+    <h2>Dúvidas comuns</h2>
+    <div class="js-faq" style="margin-top:10px"></div>
+    <p style="margin:30px 0 0"><a class="btn" href="#quiz">Quero montar minha placa</a></p>
+  </div></section>
+  <footer>Agência Marins · Placa Inteligente · <a href="#" class="js-wa2">Atendimento pelo WhatsApp</a></footer>
+</div>
+
+<div id="quiz">
+  <header class="top"><button class="ib" id="back" aria-label="Voltar"></button><a class="logo" href="#inicio">Placa<span>Inteligente</span><i class="stars">★★★★★</i></a><a class="ib wa js-wa" href="#" aria-label="WhatsApp"></a></header>
+  <div class="bar"><i id="prog"></i></div>
+  <main class="qb" id="qb"></main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ================= EDITE AQUI ================= */
+const CFG={
+  whatsapp:'5563999999999',        // seu WhatsApp: DDI + DDD + número, só números
+  price:149.90,                    // preço de cada placa
+  parcelas:12,                     // parcelas sem juros
+  frete:'Frete grátis para todo o Brasil',
+  checkoutUrl:'',                  // opcional: link de pagamento (Mercado Pago, InfinitePay...). Vazio = fecha no WhatsApp
+  dominio:'alexandremarinsads',    // parte do seu domínio. Fora dele o site roda em modo demonstração
+  api:'api/',                      // pasta da API em PHP (só na Hostinger)
+  googleKey:'',                    // GitHub Pages: chave da Places API (New), restrita ao seu domínio. Na Hostinger deixe vazio e use api/config.php
+  webhook:''                       // opcional: URL de webhook (ex.: DataCrazy) que recebe cada pedido
+};
+/* ============================================== */
+const IC={
+ back:'<path d="m12 19-7-7 7-7M19 12H5"/>',
+ wa:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>',
+ scissors:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+ food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+ clinic:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/>',
+ gym:'<path d="M6.5 6.5 17.5 17.5M21 21l-1-1M3 3l1 1M18 22l4-4M2 6l4-4M3 10l7-7M14 21l7-7"/>',
+ bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
+ more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+ trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+ store:'<path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',
+ phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+ nfc:'<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36M9.46 6.21a11.76 11.76 0 0 1 0 11.58M12.91 4.1a15.91 15.91 0 0 1 .01 15.8M16.37 2a20.16 20.16 0 0 1 0 20"/>',
+ star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+ cog:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+ truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>',
+ undo:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ plus:'<path d="M5 12h14M12 5v14"/>',
+ ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+ dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+ copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>'
+};
+const ic=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" ${s} aria-hidden="true">${IC[n]}</svg>`;
+const $=s=>document.querySelector(s);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wa=t=>'https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(t);
+const DEMO=!location.hostname.includes(CFG.dominio);
+const reviewUrl=id=>'https://search.google.com/local/writereview?placeid='+encodeURIComponent(id);
+
+/* landing */
+document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic)));
+document.querySelectorAll('.js-price').forEach(e=>e.textContent=brl(CFG.price));
+document.querySelectorAll('.js-ship').forEach(e=>e.textContent=CFG.frete);
+document.querySelectorAll('.js-wa').forEach(e=>{e.innerHTML=ic('wa')+'<span>Equipe</span>';e.href=wa('Olá! Vim pelo site da Placa Inteligente e tenho uma dúvida.');e.target='_blank';e.rel='noopener'});
+const w2=$('.js-wa2');w2.href=wa('Olá! Vim pelo site da Placa Inteligente.');w2.target='_blank';
+$('#back').innerHTML=ic('back');
+const BEN=[['phone','Sem aplicativo','O cliente só encosta o celular. Ou aponta a câmera pro QR code.'],['cog','Configuração inclusa','A gente localiza seu negócio no Google e grava o link no chip.'],['truck','Entrega no Brasil todo',CFG.frete+'.'],['card','Cartão ou Pix','Em até '+CFG.parcelas+'x sem juros no cartão, ou Pix aprovado na hora.'],['shield','Garantia de 90 dias','Contra defeito de fabricação.'],['undo','7 dias pra devolver','Se não gostar, devolve sem precisar explicar.']];
+$('.js-ben').innerHTML=BEN.map(b=>`<div class="card"><div class="ico">${ic(b[0])}</div><h3>${b[1]}</h3><p>${b[2]}</p></div>`).join('');
+$('.js-steps').innerHTML=[['nfc','Encosta o celular na placa que fica no balcão.'],['ext','A página de avaliação do seu negócio no Google abre na hora.'],['star','Ele escolhe as estrelas e, se quiser, escreve um comentário.']].map(s=>`<div class="stp"><div class="ico">${ic(s[0])}</div><p>${s[1]}</p></div>`).join('');
+const FAQ=[['Tem mensalidade?','Não. É pagamento único e a placa é sua.'],['Funciona em qualquer celular?','Funciona por aproximação na grande maioria dos Android e iPhones atuais. A placa também traz QR code, então quem não tiver NFC aponta a câmera.'],['E se meu negócio não estiver no Google?','A gente cria e configura o seu perfil no Google antes de gravar a placa.'],['Como vocês sabem qual é o meu link?','No cadastro você busca o seu negócio pelo nome. O sistema puxa o seu perfil do Google e gera o link de avaliação e o QR code na hora. A equipe confere antes de gravar.']];
+$('.js-faq').innerHTML=FAQ.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+
+/* dados do quiz */
+const NICHO={
+ barb:{l:'Barbearia, salão ou estética',i:'scissors',s:'Barbearia',q:'barbearia perto de mim',c:['Barbearia Central','Studio do Corte','Barbearia do Bairro'],t:'Na barbearia ou no salão, o cliente sai satisfeito, mas quase nunca lembra de avaliar'},
+ rest:{l:'Restaurante, bar ou lanchonete',i:'food',s:'Restaurante',q:'restaurante perto de mim',c:['Cantina da Praça','Sabor da Casa','Bar do Centro'],t:'No restaurante, o cliente elogia na mesa, paga e vai embora sem avaliar'},
+ clin:{l:'Clínica ou consultório',i:'clinic',s:'Clínica',q:'clínica perto de mim',c:['Clínica Vida','Consultório Bem Estar','Clínica Central'],t:'Na clínica, o paciente confia em você, mas não pensa em deixar avaliação'},
+ acad:{l:'Academia ou estúdio',i:'gym',s:'Academia',q:'academia perto de mim',c:['Academia Força Total','Studio Movimento','Academia do Bairro'],t:'Na academia, o aluno vem todo dia, mas quase nunca para pra avaliar'},
+ loja:{l:'Loja, mercado ou pet shop',i:'bag',s:'Loja',q:'loja perto de mim',c:['Loja Central','Empório da Esquina','Pet Amigo'],t:'Na loja, o cliente compra satisfeito, mas não lembra de avaliar'},
+ serv:{l:'Serviços e outros',i:'more',s:'Negócio',q:'empresa perto de mim',c:['Empresa Referência','Serviços Prime','Atendimento Já'],t:'O cliente fica satisfeito com o serviço, mas quase nunca deixa avaliação'}
+};
+const REV=[['Nenhuma ou não sei',0],['Menos de 20',12],['Entre 20 e 100',48],['Mais de 100',130]];
+const CLI=[['Até 10',6],['De 10 a 30',20],['De 30 a 80',50],['Mais de 80',100]];
+const DOR=['O concorrente aparece antes de mim no Google','O cliente gosta, mas não avalia','Tenho poucas avaliações recentes','Quero ser encontrado por quem busca na região'];
+
+const S={nicho:'',rev:'',cli:'',dores:[],q:'',res:null,place:null,nome:'',cidade:'',end:'',cor:'preta',qtd:1,resp:'',fone:''};
+const ORDER=['start','nicho','rev','serp','cli','timer','dores','how','busca','config','sim','placa','contato','resumo'];
+let cur='start',hist=[],timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const clearT=()=>{timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[]};
+
+const chips=()=>{const c=[];if(S.nicho)c.push(NICHO[S.nicho].s);if(S.cli)c.push(S.cli+' clientes/dia');if(S.nome)c.push(S.nome);return c.length?`<div class="chips">${c.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''};
+const radio=`<span class="rd">${ic('check')}</span>`;
+const list=(arr,key)=>`<div class="opts">${arr.map(o=>`<button class="opt${S[key]===o[0]?' on':''}" data-pick="${key}" data-v="${esc(o[0])}"><span class="tx">${esc(o[0])}</span>${radio}</button>`).join('')}</div>`;
+
+const V={
+start:()=>`<h2>Quem procura o seu serviço no Google escolhe você ou o concorrente?</h2><p class="sub">Com a Placa Inteligente, seu cliente encosta o celular e avalia o seu negócio em segundos.<br><b style="color:var(--ink)">${brl(CFG.price)}</b> pagamento único · ${esc(CFG.frete)} · configuração inclusa</p><div class="lbl" style="font-size:15px">Por onde você quer começar?</div><div class="opts">
+<button class="opt" data-act="go" data-to="nicho"><span class="ico">${ic('trend')}</span><span class="tx">Quero mais avaliações no Google<small>Já tenho perfil no Google</small></span>${ic('arrow')}</button>
+<button class="opt" data-act="go" data-to="semgoogle"><span class="ico">${ic('store')}</span><span class="tx">Meu negócio ainda não está no Google<small>A gente cria o seu perfil</small></span>${ic('arrow')}</button></div>`,
+
+semgoogle:()=>`<div class="ico" style="width:56px;height:56px;margin-bottom:16px">${ic('store')}</div><h2>A gente coloca o seu negócio no Google</h2><p class="sub">Criamos e configuramos o seu perfil no Google (fotos, horário, categoria e endereço certos). Depois é só gravar a placa com o seu link de avaliação.</p><a class="btn full" target="_blank" rel="noopener" href="${wa('Olá! Meu negócio ainda não está no Google. Quero criar o perfil e a Placa Inteligente.'+(S.nome?'\nNegócio: '+S.nome:''))}">${ic('wa')} Falar com a equipe</a><p style="text-align:center"><button class="link" data-act="go" data-to="nicho">Já tenho perfil, quero continuar</button></p>`,
+
+nicho:()=>`${chips()}<h2>Qual é o tipo do seu negócio?</h2><p class="sub">Assim a gente mostra exemplos do seu ramo.</p><div class="tiles">${Object.entries(NICHO).map(([k,n])=>`<button class="tile${S.nicho===k?' on':''}" data-pick="nicho" data-v="${k}"><span class="ico">${ic(n.i)}</span>${esc(n.l)}${radio}</button>`).join('')}</div>`,
+
+rev:()=>`${chips()}<h2>Quantas avaliações seu negócio tem hoje no Google?</h2><p class="sub">Pode chutar, não precisa ser exato.</p>${list(REV,'rev')}`,
+
+serp:()=>{const n=NICHO[S.nicho],r=REV.find(x=>x[0]===S.rev)[1];const rows=[[n.c[0],'4,8',214,'Centro · Aberto até 20:00'],[n.c[1],'4,6',97,'Jardim · Aberto até 19:00'],[n.c[2],'4,7',58,'Vila Nova · Fecha às 18:00']];
+ return `${chips()}<h2>Quanto mais avaliações, mais perto do topo</h2><p class="sub">E é a nota e o número de avaliações que o cliente olha antes de escolher.</p><div class="serp"><div class="q">${ic('search')}<span>${esc(n.q)}</span><em>EXEMPLO</em></div>${rows.map((x,i)=>`<div class="res"><span class="n">${i+1}</span><div><b>${esc(x[0])}</b><div>${x[1]} <span class="stars">★★★★★</span> <span class="m">(${x[2]}) · ${esc(n.s)}</span></div><div class="m">${x[3]}</div></div></div>`).join('')}<div class="res you"><span class="n">4</span><div><b>Seu negócio</b><div>${r?'4,9 <span class="stars">★★★★★</span>':'<span class="m">Sem avaliações</span>'} <span class="m">(${r}) · ${esc(n.s)}</span></div><div class="m">Seu endereço · Aberto agora</div></div></div></div><button class="btn full" data-act="next">Continuar</button>`},
+
+cli:()=>`${chips()}<h2>Quantos clientes você atende por dia, mais ou menos?</h2><p class="sub">Isso mostra quantas avaliações você está deixando passar.</p>${list(CLI,'cli')}`,
+
+timer:()=>`${chips()}<h2>${esc(NICHO[S.nicho].t)}</h2><p class="sub">Com a placa no balcão, ele encosta o celular e avalia em menos de 10 segundos. Repara no cronômetro:</p><div class="timer"><span class="ico">${ic('phone')}</span><div><b id="tm">0,0s</b><div class="done" id="td">${ic('check')} Avaliação enviada</div></div></div><button class="btn full" data-act="next">Continuar</button>`,
+
+dores:()=>`${chips()}<h2>O que mais pesa pra você hoje?</h2><p class="sub">Pode marcar mais de uma.</p><div class="opts">${DOR.map(o=>`<button class="opt${S.dores.includes(o)?' on':''}" data-multi="${esc(o)}"><span class="tx">${esc(o)}</span><span class="rd sq">${ic('check')}</span></button>`).join('')}</div><button class="btn full" style="margin-top:18px" data-act="next" id="dn" ${S.dores.length?'':'disabled'}>Continuar</button>`,
+
+how:()=>`${chips()}<h2>É assim que o seu cliente vai avaliar</h2><div class="how">${[['nfc','Encosta o celular na placa do balcão'],['ext','A página de avaliação do seu negócio abre sozinha'],['star','Ele dá as estrelas e, se quiser, escreve']].map((s,i)=>`<div><span class="ico">${ic(s[0])}<i>${i+1}</i></span>${s[1]}</div>`).join('')}</div><p class="sub">Funciona nos celulares atuais, sem aplicativo. E a placa ainda tem QR code.</p><button class="btn full" data-act="next">Montar a minha placa</button>`,
+
+busca:()=>`${chips()}<h2>Qual é o nome do seu negócio?</h2><p class="sub">Digite e escolha o seu na lista. A gente puxa o seu perfil do Google e gera o link de avaliação e o QR code da placa.</p>${DEMO?'<div class="demo">Modo demonstração: a busca real funciona quando o site estiver no seu domínio.</div>':''}<div class="srch"><input class="in" id="qn" placeholder="Ex.: Barbearia do Zé, Palmas" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" data-act="search">${ic('search')}<span>Buscar</span></button></div><div id="rs">${S.res?resHtml():''}</div><p style="margin:4px 0 0"><button class="link" data-act="go" data-to="manual">Prefere digitar o nome, a cidade e o endereço?</button></p>`,
+
+manual:()=>`${chips()}<h2>Como é o seu negócio?</h2><p class="sub">A equipe localiza o seu perfil no Google antes de gravar o chip.</p><label class="f" for="mn">Nome do negócio</label><input class="in" id="mn" value="${esc(S.nome)}" autocomplete="organization"><label class="f" for="mc">Cidade</label><input class="in" id="mc" value="${esc(S.cidade)}" autocomplete="address-level2"><label class="f" for="me">Endereço (rua e número)</label><input class="in" id="me" value="${esc(S.end)}" autocomplete="street-address"><p class="err" id="er">Preencha o nome do negócio e a cidade.</p><button class="btn full" data-act="manualOk">Continuar</button>`,
+
+config:()=>`${chips()}<h2>Configurando a placa de ${esc(S.nome)}</h2><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .3s"/></svg><b id="rp">0%</b></div><div class="chk">${[S.place?'Localizando o negócio no Google':'Registrando os dados do negócio',S.place?'Gerando o link de avaliação':'Separando para conferência da equipe','Gerando o QR code da placa','Preparando o chip para '+NICHO[S.nicho].s.toLowerCase()].map(t=>`<div><span class="c">${ic('check')}</span>${esc(t)}</div>`).join('')}</div>`,
+
+sim:()=>{const c=CLI.find(x=>x[0]===S.cli)[1],n=Math.round(c*.1*26),hoje=S.place&&S.place.total!=null?S.place.total+' avaliações':S.rev;
+ return `${chips()}<h2>Uma conta simples para ${esc(S.nome)}</h2><p class="sub">Você atende uns ${c} clientes por dia. Se 1 em cada 10 avaliar pela placa, são cerca de <b style="color:var(--ink)">${n} avaliações novas por mês</b>. Imagina quantos clientes novos isso traz.</p><div class="two"><div class="box"><small>Hoje</small><b>${esc(hoje)}</b><small>no Google${S.place&&S.place.nota?' · nota '+String(S.place.nota).replace('.',','):''}</small></div><div class="box k"><small>Em 1 mês, nesse exemplo</small><b>+${n}</b><small>avaliações novas</small></div></div><p class="fine">É uma simulação com o número que você informou, não uma promessa. Depende de quantos clientes encostam o celular.</p><button class="btn full" data-act="next">Ver a minha placa</button>`},
+
+placa:()=>{const t=S.qtd*CFG.price,link=S.place?reviewUrl(S.place.id):'';
+ return `${chips()}<h2>Essa é a sua placa</h2><p class="sub">${S.place?'Já com o seu link de avaliação do Google gravado no chip e no QR code.':'A equipe confirma o seu perfil no Google e grava o link no chip e no QR code.'}</p><div class="stage"><div class="plate ${S.cor}" id="pl"><div class="nm">${esc(S.nome)}</div><div class="cta">Gostou? Avalie a gente no Google</div><div class="stars">★★★★★</div><div class="qr${link?'':' ph'}" id="qr">${link?'':ic('qr','style="width:36px;height:36px;margin-bottom:6px"')+'<br>QR code gerado após a confirmação'}</div><div class="nfc">${ic('nfc')} Aproxime o celular ou aponte a câmera</div></div></div>
+ ${link?`<div class="lk">${ic('star')}<code>${esc(link)}</code></div><div class="acts"><a class="btn ghost sm" href="${esc(link)}" target="_blank" rel="noopener">${ic('ext')} Testar o link</a><a class="btn ghost sm" id="dlq" href="#" download="qrcode-${esc(S.nome.replace(/\W+/g,'-').toLowerCase())}.png">${ic('dl')} Baixar QR code</a></div>`:''}
+ <div class="lbl">Cor da placa</div><div class="seg"><button data-cor="preta" class="${S.cor==='preta'?'on':''}"><i style="background:#0d0d0d"></i>Preta</button><button data-cor="branca" class="${S.cor==='branca'?'on':''}"><i style="background:#fff"></i>Branca</button></div>
+ <div class="lbl">Quantidade</div><div class="qty"><button data-act="minus" aria-label="Menos">–</button><b id="qv">${S.qtd}</b><button data-act="plus" aria-label="Mais">+</button><span id="qt">${brl(t)}</span></div><button class="btn full" data-act="next">Quero a minha placa</button>`},
+
+contato:()=>`${chips()}<h2>Falta pouco! Pra quem a gente manda o rastreio?</h2><p class="sub">Só o seu nome e o WhatsApp. É por lá que a equipe confirma o pedido antes de enviar.</p><label class="f" for="cn">Seu nome</label><input class="in" id="cn" value="${esc(S.resp)}" autocomplete="name" placeholder="Seu nome"><label class="f" for="cf">WhatsApp</label><input class="in" id="cf" inputmode="tel" value="${esc(S.fone)}" autocomplete="tel" placeholder="(63) 99999-9999"><p class="err" id="er">Informe seu nome e um WhatsApp com DDD.</p><button class="btn full" data-act="contatoOk">Continuar</button>`,
+
+resumo:()=>{const t=S.qtd*CFG.price;const rows=[['Negócio',S.nome],['Endereço',S.end||S.cidade],['Placa',S.qtd+'× '+(S.cor==='preta'?'Preta':'Branca')],['Link de avaliação',S.place?'Gerado ✓':'Equipe confirma'],['Configuração','Inclusa'],['Frete',CFG.frete]];
+ return `<h2>Tudo pronto, ${esc(S.resp.split(' ')[0])}!</h2><p class="sub">Confira o seu pedido e finalize.</p><div class="sum">${rows.map(r=>`<div class="r"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('')}</div><div class="tot"><span>Total</span><b>${brl(t)}</b></div><p class="fine">ou ${CFG.parcelas}x de ${brl(t/CFG.parcelas)} sem juros · Pix aprovado na hora</p>${CFG.checkoutUrl?`<a class="btn full" href="${esc(CFG.checkoutUrl)}" target="_blank" rel="noopener" style="margin-bottom:10px">${ic('card')} Ir para o pagamento</a><a class="btn ghost full" target="_blank" rel="noopener" href="${wa(msg())}">${ic('wa')} Finalizar pelo WhatsApp</a>`:`<a class="btn full" target="_blank" rel="noopener" href="${wa(msg())}">${ic('wa')} Finalizar pedido no WhatsApp</a>`}<div class="trust"><div>${ic('shield')} Garantia de 90 dias contra defeito</div><div>${ic('undo')} 7 dias para devolver</div><div>${ic('truck')} ${esc(CFG.frete)}</div></div>`}
+};
+const msg=()=>`Olá! Quero fechar a Placa Inteligente.\n\n*Negócio:* ${S.nome}\n*Endereço:* ${S.end||'-'}\n*Cidade:* ${S.cidade||'-'}\n*Ramo:* ${NICHO[S.nicho].l}\n*Avaliações hoje:* ${S.rev}\n*Clientes/dia:* ${S.cli}\n*O que pesa:* ${S.dores.join('; ')}\n*Placa:* ${S.qtd}x ${S.cor}\n*Total:* ${brl(S.qtd*CFG.price)}\n${S.place?'*Link de avaliação:* '+reviewUrl(S.place.id)+'\n':'*Perfil no Google:* conferir\n'}\n*Responsável:* ${S.resp}\n*WhatsApp:* ${S.fone}`;
+
+function resHtml(){
+ if(S.res==='load')return `<div class="loadrow"><span class="spin"></span>Buscando no Google…</div>`;
+ const r=S.res||[];
+ return `${r.length?`<div class="lbl">É esse o seu negócio?</div><div class="opts">${r.map((p,i)=>`<button class="opt" data-place="${i}"><span class="ico">${ic('pin')}</span><span class="tx"><b>${esc(p.nome)}</b><small>${esc(p.endereco)}${p.total!=null?' · '+esc(String(p.nota??'').replace('.',','))+' ★ ('+p.total+')':''}</small></span></button>`).join('')}</div><div class="hint">Resultados do Google Maps</div>`:`<div class="lbl">Não encontrei nada com esse nome.</div>`}<div class="opts"><button class="opt" data-act="go" data-to="manual"><span class="ico">${ic('plus')}</span><span class="tx">Estou no Google, mas meu negócio não apareceu<small>Digite nome e cidade: a equipe confirma pelo WhatsApp</small></span></button><button class="opt" data-act="go" data-to="semgoogle"><span class="ico">${ic('store')}</span><span class="tx">Meu negócio ainda não está no Google<small>A gente cria o seu perfil</small></span></button></div>`;
+}
+async function search(){
+ const q=$('#qn').value.trim();if(q.length<3){$('#qn').classList.add('bad');$('#qn').focus();return}
+ $('#qn').classList.remove('bad');S.q=q;S.res='load';$('#rs').innerHTML=resHtml();
+ let out=[];
+ try{
+  if(CFG.googleKey){
+   const r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':CFG.googleKey,'X-Goog-FieldMask':'places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount'},body:JSON.stringify({textQuery:q,languageCode:'pt-BR',regionCode:'BR',pageSize:5})});
+   const j=await r.json();
+   out=(j.places||[]).map(p=>({id:p.id,nome:p.displayName?.text||'',endereco:p.formattedAddress||'',nota:p.rating??null,total:p.userRatingCount??null}));
+  }else{
+   const r=await fetch(CFG.api+'places.php?q='+encodeURIComponent(q));
+   const j=await r.json();
+   out=j.sugestoes||[];
+  }
+ }catch(e){
+  if(DEMO)out=[{id:'DEMONSTRACAO',nome:q.split(',')[0],endereco:'Endereço de exemplo · modo demonstração',nota:4.7,total:18}];
+ }
+ S.res=out;if(cur==='busca')$('#rs').innerHTML=resHtml();
+}
+function drawQR(){
+ const box=$('#qr');if(!box||!S.place)return;
+ if(typeof QRCode==='undefined'){box.classList.add('ph');box.textContent='QR code';return}
+ box.innerHTML='';new QRCode(box,{text:reviewUrl(S.place.id),width:400,height:400,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+ const cv=box.querySelector('canvas'),dl=$('#dlq');if(cv&&dl)dl.href=cv.toDataURL('image/png');
+}
+function sendLead(){
+ const body=JSON.stringify({negocio:S.nome,endereco:S.end,cidade:S.cidade,place_id:S.place?S.place.id:'',link:S.place?reviewUrl(S.place.id):'',ramo:NICHO[S.nicho].l,avaliacoes:S.rev,clientes_dia:S.cli,dores:S.dores.join('; '),cor:S.cor,qtd:S.qtd,total:S.qtd*CFG.price,nome:S.resp,whatsapp:S.fone});
+ if(CFG.webhook){try{fetch(CFG.webhook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body}).catch(()=>{})}catch(e){}}
+ if(CFG.googleKey)return;
+ try{fetch(CFG.api+'pedido.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({negocio:S.nome,endereco:S.end,cidade:S.cidade,place_id:S.place?S.place.id:'',link:S.place?reviewUrl(S.place.id):'',ramo:NICHO[S.nicho].l,avaliacoes:S.rev,clientes_dia:S.cli,dores:S.dores.join('; '),cor:S.cor,qtd:S.qtd,total:S.qtd*CFG.price,nome:S.resp,whatsapp:S.fone})}).catch(()=>{})}catch(e){}
+}
+
+function render(name){
+ clearT();cur=name;
+ $('#qb').innerHTML=`<div class="fade">${V[name]()}</div>`;
+ const idx=ORDER.indexOf(name);$('#prog').style.width=(idx<0?(name==='manual'?ORDER.indexOf('busca'):1):idx+1)/ORDER.length*100+'%';
+ $('#back').style.visibility=hist.length?'visible':'hidden';
+ window.scrollTo(0,0);
+ if(name==='timer'){let t=0;const el=$('#tm');timers.push(setInterval(()=>{t+=.1;if(t>=7.6){t=7.6;$('#td').classList.add('on');clearT()}el.textContent=t.toFixed(1).replace('.',',')+'s'},100))}
+ if(name==='busca'){const q=$('#qn');q.addEventListener('keydown',e=>{if(e.key==='Enter')search()});if(!S.res)q.focus()}
+ if(name==='config'){const steps=document.querySelectorAll('.chk div');let p=0;timers.push(setInterval(()=>{p=Math.min(100,p+4);$('#rp').textContent=p+'%';$('#rg').style.strokeDashoffset=326.7*(1-p/100);steps.forEach((s,i)=>s.classList.toggle('on',p>=(i+1)*25-5))},120));later(()=>render('sim'),3600)}
+ if(name==='placa')drawQR();
+ if(name==='contato'){const f=$('#cf');f.addEventListener('input',()=>{let d=f.value.replace(/\D/g,'').slice(0,11);f.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d})}
+}
+function go(name){if(cur!=='config')hist.push(cur);render(name)}
+function next(){go(ORDER[ORDER.indexOf(cur)+1])}
+$('#back').onclick=()=>{if(hist.length)render(hist.pop())};
+
+$('#qb').addEventListener('click',e=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.pick){const k=t.dataset.pick;S[k]=t.dataset.v;t.parentElement.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));t.classList.add('on');later(next,220);return}
+ if(t.dataset.multi!=null){const v=t.dataset.multi;S.dores=S.dores.includes(v)?S.dores.filter(x=>x!==v):[...S.dores,v];t.classList.toggle('on');$('#dn').disabled=!S.dores.length;return}
+ if(t.dataset.place!=null){const p=S.res[+t.dataset.place];S.place=p;S.nome=p.nome;S.end=p.endereco;S.cidade='';go('config');return}
+ if(t.dataset.cor){S.cor=t.dataset.cor;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b===t));$('#pl').className='plate '+S.cor;return}
+ const a=t.dataset.act;if(!a)return;
+ if(a==='next')next();
+ else if(a==='go')go(t.dataset.to);
+ else if(a==='search')search();
+ else if(a==='minus'||a==='plus'){S.qtd=Math.max(1,Math.min(20,S.qtd+(a==='plus'?1:-1)));$('#qv').textContent=S.qtd;$('#qt').textContent=brl(S.qtd*CFG.price)}
+ else if(a==='manualOk'){const n=$('#mn').value.trim(),c=$('#mc').value.trim();$('#mn').classList.toggle('bad',!n);$('#mc').classList.toggle('bad',!c);if(!n||!c){$('#er').classList.add('on');return}S.nome=n;S.cidade=c;S.end=$('#me').value.trim();S.place=null;go('config')}
+ else if(a==='contatoOk'){const n=$('#cn').value.trim(),f=$('#cf').value.trim(),ok=f.replace(/\D/g,'').length>=10;$('#cn').classList.toggle('bad',!n);$('#cf').classList.toggle('bad',!ok);if(!n||!ok){$('#er').classList.add('on');return}S.resp=n;S.fone=f;sendLead();next()}
+});
+
+function route(){if(location.hash==='#quiz'){document.body.classList.add('q');if(cur==='start'||!hist.length){hist=[];render('start')}}else{document.body.classList.remove('q');clearT();window.scrollTo(0,0)}}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
