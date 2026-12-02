@@ -205,6 +205,7 @@ const CFG={
   dominio:'alexandremarinsads',    // parte do seu domínio. Fora dele o site roda em modo demonstração
   api:'api/',                      // pasta da API em PHP (só na Hostinger)
   googleKey:'',                    // GitHub Pages: chave da Places API (New), restrita ao seu domínio. Na Hostinger deixe vazio e use api/config.php
+  php:false,                       // true se estiver na Hostinger com a pasta api/ (busca pelo PHP)
   webhook:''                       // opcional: URL de webhook (ex.: DataCrazy) que recebe cada pedido
 };
 /* ============================================== */
@@ -244,6 +245,7 @@ const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wa=t=>'https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(t);
 const DEMO=!location.hostname.includes(CFG.dominio);
+const linkOf=()=>S.place?(S.place.link||reviewUrl(S.place.id)):'';
 const reviewUrl=id=>'https://search.google.com/local/writereview?placeid='+encodeURIComponent(id);
 
 /* landing */
@@ -304,8 +306,9 @@ dores:()=>`${chips()}<h2>O que mais pesa pra você hoje?</h2><p class="sub">Pode
 
 how:()=>`${chips()}<h2>É assim que o seu cliente vai avaliar</h2><div class="how">${[['nfc','Encosta o celular na placa do balcão'],['ext','A página de avaliação do seu negócio abre sozinha'],['star','Ele dá as estrelas e, se quiser, escreve']].map((s,i)=>`<div><span class="ico">${ic(s[0])}<i>${i+1}</i></span>${s[1]}</div>`).join('')}</div><p class="sub">Funciona nos celulares atuais, sem aplicativo. E a placa ainda tem QR code.</p><button class="btn full" data-act="next">Montar a minha placa</button>`,
 
-busca:()=>`${chips()}<h2>Qual é o nome do seu negócio?</h2><p class="sub">Digite e escolha o seu na lista. A gente puxa o seu perfil do Google e gera o link de avaliação e o QR code da placa.</p>${DEMO?'<div class="demo">Modo demonstração: a busca real funciona quando o site estiver no seu domínio.</div>':''}<div class="srch"><input class="in" id="qn" placeholder="Ex.: Barbearia do Zé, Palmas" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" data-act="search">${ic('search')}<span>Buscar</span></button></div><div id="rs">${S.res?resHtml():''}</div><p style="margin:4px 0 0"><button class="link" data-act="go" data-to="manual">Prefere digitar o nome, a cidade e o endereço?</button></p>`,
+busca:()=>(!CFG.googleKey&&!CFG.php)?V.blink():`${chips()}<h2>Qual é o nome do seu negócio?</h2><p class="sub">Digite e escolha o seu na lista. A gente puxa o seu perfil do Google e gera o link de avaliação e o QR code da placa.</p>${DEMO?'<div class="demo">Modo demonstração: a busca real funciona quando o site estiver no seu domínio.</div>':''}<div class="srch"><input class="in" id="qn" placeholder="Ex.: Barbearia do Zé, Palmas" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" data-act="search">${ic('search')}<span>Buscar</span></button></div><div id="rs">${S.res?resHtml():''}</div><p style="margin:4px 0 0"><button class="link" data-act="go" data-to="manual">Prefere digitar o nome, a cidade e o endereço?</button></p>`,
 
+blink:()=>`${chips()}<h2>Encontre o seu negócio no Google Maps</h2><p class="sub">Com o link do seu perfil, a gente gera o QR code da placa na hora.</p><div class="how" style="margin-top:6px"><div><span class="ico">${ic('search')}<i>1</i></span><span>Abra o Google Maps e procure o seu negócio</span></div><div><span class="ico">${ic('ext')}<i>2</i></span><span>Toque em <b>Compartilhar</b> e depois em <b>Copiar link</b></span></div><div><span class="ico">${ic('copy')}<i>3</i></span><span>Volte aqui e cole o link abaixo</span></div></div><label class="f" for="ln">Nome do negócio</label><input class="in" id="ln" value="${esc(S.nome)}" autocomplete="organization" placeholder="Ex.: Barbearia do Zé"><a class="btn ghost full" id="om" href="https://www.google.com/maps" target="_blank" rel="noopener" style="margin:-4px 0 16px">${ic('pin')} Abrir o Google Maps</a><label class="f" for="lk">Link do Google Maps</label><input class="in" id="lk" inputmode="url" placeholder="https://maps.app.goo.gl/..." autocomplete="off"><p class="err" id="er">Preencha o nome e cole um link do Google Maps.</p><button class="btn full" data-act="linkOk">Gerar minha placa</button><p style="text-align:center;margin:8px 0 0"><button class="link" data-act="go" data-to="manual">Não achei o meu negócio no Maps</button></p>`,
 manual:()=>`${chips()}<h2>Como é o seu negócio?</h2><p class="sub">A equipe localiza o seu perfil no Google antes de gravar o chip.</p><label class="f" for="mn">Nome do negócio</label><input class="in" id="mn" value="${esc(S.nome)}" autocomplete="organization"><label class="f" for="mc">Cidade</label><input class="in" id="mc" value="${esc(S.cidade)}" autocomplete="address-level2"><label class="f" for="me">Endereço (rua e número)</label><input class="in" id="me" value="${esc(S.end)}" autocomplete="street-address"><p class="err" id="er">Preencha o nome do negócio e a cidade.</p><button class="btn full" data-act="manualOk">Continuar</button>`,
 
 config:()=>`${chips()}<h2>Configurando a placa de ${esc(S.nome)}</h2><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .3s"/></svg><b id="rp">0%</b></div><div class="chk">${[S.place?'Localizando o negócio no Google':'Registrando os dados do negócio',S.place?'Gerando o link de avaliação':'Separando para conferência da equipe','Gerando o QR code da placa','Preparando o chip para '+NICHO[S.nicho].s.toLowerCase()].map(t=>`<div><span class="c">${ic('check')}</span>${esc(t)}</div>`).join('')}</div>`,
@@ -313,8 +316,8 @@ config:()=>`${chips()}<h2>Configurando a placa de ${esc(S.nome)}</h2><div class=
 sim:()=>{const c=CLI.find(x=>x[0]===S.cli)[1],n=Math.round(c*.1*26),hoje=S.place&&S.place.total!=null?S.place.total+' avaliações':S.rev;
  return `${chips()}<h2>Uma conta simples para ${esc(S.nome)}</h2><p class="sub">Você atende uns ${c} clientes por dia. Se 1 em cada 10 avaliar pela placa, são cerca de <b style="color:var(--ink)">${n} avaliações novas por mês</b>. Imagina quantos clientes novos isso traz.</p><div class="two"><div class="box"><small>Hoje</small><b>${esc(hoje)}</b><small>no Google${S.place&&S.place.nota?' · nota '+String(S.place.nota).replace('.',','):''}</small></div><div class="box k"><small>Em 1 mês, nesse exemplo</small><b>+${n}</b><small>avaliações novas</small></div></div><p class="fine">É uma simulação com o número que você informou, não uma promessa. Depende de quantos clientes encostam o celular.</p><button class="btn full" data-act="next">Ver a minha placa</button>`},
 
-placa:()=>{const t=S.qtd*CFG.price,link=S.place?reviewUrl(S.place.id):'';
- return `${chips()}<h2>Essa é a sua placa</h2><p class="sub">${S.place?'Já com o seu link de avaliação do Google gravado no chip e no QR code.':'A equipe confirma o seu perfil no Google e grava o link no chip e no QR code.'}</p><div class="stage"><div class="plate ${S.cor}" id="pl"><div class="nm">${esc(S.nome)}</div><div class="cta">Gostou? Avalie a gente no Google</div><div class="stars">★★★★★</div><div class="qr${link?'':' ph'}" id="qr">${link?'':ic('qr','style="width:36px;height:36px;margin-bottom:6px"')+'<br>QR code gerado após a confirmação'}</div><div class="nfc">${ic('nfc')} Aproxime o celular ou aponte a câmera</div></div></div>
+placa:()=>{const t=S.qtd*CFG.price,link=S.place?linkOf():'';
+ return `${chips()}<h2>Essa é a sua placa</h2><p class="sub">${S.place&&S.place.link?'Já com o link do seu perfil no Google Maps no QR code. A equipe confere e grava no chip.':S.place?'Já com o seu link de avaliação do Google gravado no chip e no QR code.':'A equipe confirma o seu perfil no Google e grava o link no chip e no QR code.'}</p><div class="stage"><div class="plate ${S.cor}" id="pl"><div class="nm">${esc(S.nome)}</div><div class="cta">Gostou? Avalie a gente no Google</div><div class="stars">★★★★★</div><div class="qr${link?'':' ph'}" id="qr">${link?'':ic('qr','style="width:36px;height:36px;margin-bottom:6px"')+'<br>QR code gerado após a confirmação'}</div><div class="nfc">${ic('nfc')} Aproxime o celular ou aponte a câmera</div></div></div>
  ${link?`<div class="lk">${ic('star')}<code>${esc(link)}</code></div><div class="acts"><a class="btn ghost sm" href="${esc(link)}" target="_blank" rel="noopener">${ic('ext')} Testar o link</a><a class="btn ghost sm" id="dlq" href="#" download="qrcode-${esc(S.nome.replace(/\W+/g,'-').toLowerCase())}.png">${ic('dl')} Baixar QR code</a></div>`:''}
  <div class="lbl">Cor da placa</div><div class="seg"><button data-cor="preta" class="${S.cor==='preta'?'on':''}"><i style="background:#0d0d0d"></i>Preta</button><button data-cor="branca" class="${S.cor==='branca'?'on':''}"><i style="background:#fff"></i>Branca</button></div>
  <div class="lbl">Quantidade</div><div class="qty"><button data-act="minus" aria-label="Menos">–</button><b id="qv">${S.qtd}</b><button data-act="plus" aria-label="Mais">+</button><span id="qt">${brl(t)}</span></div><button class="btn full" data-act="next">Quero a minha placa</button>`},
@@ -324,7 +327,7 @@ contato:()=>`${chips()}<h2>Falta pouco! Pra quem a gente manda o rastreio?</h2><
 resumo:()=>{const t=S.qtd*CFG.price;const rows=[['Negócio',S.nome],['Endereço',S.end||S.cidade],['Placa',S.qtd+'× '+(S.cor==='preta'?'Preta':'Branca')],['Link de avaliação',S.place?'Gerado ✓':'Equipe confirma'],['Configuração','Inclusa'],['Frete',CFG.frete]];
  return `<h2>Tudo pronto, ${esc(S.resp.split(' ')[0])}!</h2><p class="sub">Confira o seu pedido e finalize.</p><div class="sum">${rows.map(r=>`<div class="r"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('')}</div><div class="tot"><span>Total</span><b>${brl(t)}</b></div><p class="fine">ou ${CFG.parcelas}x de ${brl(t/CFG.parcelas)} sem juros · Pix aprovado na hora</p>${CFG.checkoutUrl?`<a class="btn full" href="${esc(CFG.checkoutUrl)}" target="_blank" rel="noopener" style="margin-bottom:10px">${ic('card')} Ir para o pagamento</a><a class="btn ghost full" target="_blank" rel="noopener" href="${wa(msg())}">${ic('wa')} Finalizar pelo WhatsApp</a>`:`<a class="btn full" target="_blank" rel="noopener" href="${wa(msg())}">${ic('wa')} Finalizar pedido no WhatsApp</a>`}<div class="trust"><div>${ic('shield')} Garantia de 90 dias contra defeito</div><div>${ic('undo')} 7 dias para devolver</div><div>${ic('truck')} ${esc(CFG.frete)}</div></div>`}
 };
-const msg=()=>`Olá! Quero fechar a Placa Inteligente.\n\n*Negócio:* ${S.nome}\n*Endereço:* ${S.end||'-'}\n*Cidade:* ${S.cidade||'-'}\n*Ramo:* ${NICHO[S.nicho].l}\n*Avaliações hoje:* ${S.rev}\n*Clientes/dia:* ${S.cli}\n*O que pesa:* ${S.dores.join('; ')}\n*Placa:* ${S.qtd}x ${S.cor}\n*Total:* ${brl(S.qtd*CFG.price)}\n${S.place?'*Link de avaliação:* '+reviewUrl(S.place.id)+'\n':'*Perfil no Google:* conferir\n'}\n*Responsável:* ${S.resp}\n*WhatsApp:* ${S.fone}`;
+const msg=()=>`Olá! Quero fechar a Placa Inteligente.\n\n*Negócio:* ${S.nome}\n*Endereço:* ${S.end||'-'}\n*Cidade:* ${S.cidade||'-'}\n*Ramo:* ${NICHO[S.nicho].l}\n*Avaliações hoje:* ${S.rev}\n*Clientes/dia:* ${S.cli}\n*O que pesa:* ${S.dores.join('; ')}\n*Placa:* ${S.qtd}x ${S.cor}\n*Total:* ${brl(S.qtd*CFG.price)}\n${S.place?'*Link de avaliação:* '+linkOf()+'\n':'*Perfil no Google:* conferir\n'}\n*Responsável:* ${S.resp}\n*WhatsApp:* ${S.fone}`;
 
 function resHtml(){
  if(S.res==='load')return `<div class="loadrow"><span class="spin"></span>Buscando no Google…</div>`;
@@ -353,14 +356,14 @@ async function search(){
 function drawQR(){
  const box=$('#qr');if(!box||!S.place)return;
  if(typeof QRCode==='undefined'){box.classList.add('ph');box.textContent='QR code';return}
- box.innerHTML='';new QRCode(box,{text:reviewUrl(S.place.id),width:400,height:400,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+ box.innerHTML='';new QRCode(box,{text:linkOf(),width:400,height:400,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
  const cv=box.querySelector('canvas'),dl=$('#dlq');if(cv&&dl)dl.href=cv.toDataURL('image/png');
 }
 function sendLead(){
- const body=JSON.stringify({negocio:S.nome,endereco:S.end,cidade:S.cidade,place_id:S.place?S.place.id:'',link:S.place?reviewUrl(S.place.id):'',ramo:NICHO[S.nicho].l,avaliacoes:S.rev,clientes_dia:S.cli,dores:S.dores.join('; '),cor:S.cor,qtd:S.qtd,total:S.qtd*CFG.price,nome:S.resp,whatsapp:S.fone});
+ const body=JSON.stringify({negocio:S.nome,endereco:S.end,cidade:S.cidade,place_id:S.place?S.place.id:'',link:S.place?linkOf():'',ramo:NICHO[S.nicho].l,avaliacoes:S.rev,clientes_dia:S.cli,dores:S.dores.join('; '),cor:S.cor,qtd:S.qtd,total:S.qtd*CFG.price,nome:S.resp,whatsapp:S.fone});
  if(CFG.webhook){try{fetch(CFG.webhook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body}).catch(()=>{})}catch(e){}}
  if(CFG.googleKey)return;
- try{fetch(CFG.api+'pedido.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({negocio:S.nome,endereco:S.end,cidade:S.cidade,place_id:S.place?S.place.id:'',link:S.place?reviewUrl(S.place.id):'',ramo:NICHO[S.nicho].l,avaliacoes:S.rev,clientes_dia:S.cli,dores:S.dores.join('; '),cor:S.cor,qtd:S.qtd,total:S.qtd*CFG.price,nome:S.resp,whatsapp:S.fone})}).catch(()=>{})}catch(e){}
+ try{fetch(CFG.api+'pedido.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({negocio:S.nome,endereco:S.end,cidade:S.cidade,place_id:S.place?S.place.id:'',link:S.place?linkOf():'',ramo:NICHO[S.nicho].l,avaliacoes:S.rev,clientes_dia:S.cli,dores:S.dores.join('; '),cor:S.cor,qtd:S.qtd,total:S.qtd*CFG.price,nome:S.resp,whatsapp:S.fone})}).catch(()=>{})}catch(e){}
 }
 
 function render(name){
@@ -370,8 +373,9 @@ function render(name){
  $('#back').style.visibility=hist.length?'visible':'hidden';
  window.scrollTo(0,0);
  if(name==='timer'){let t=0;const el=$('#tm');timers.push(setInterval(()=>{t+=.1;if(t>=7.6){t=7.6;$('#td').classList.add('on');clearT()}el.textContent=t.toFixed(1).replace('.',',')+'s'},100))}
- if(name==='busca'){const q=$('#qn');q.addEventListener('keydown',e=>{if(e.key==='Enter')search()});if(!S.res)q.focus()}
+ if(name==='busca'&&$('#qn')){const q=$('#qn');q.addEventListener('keydown',e=>{if(e.key==='Enter')search()});if(!S.res)q.focus()}
  if(name==='config'){const steps=document.querySelectorAll('.chk div');let p=0;timers.push(setInterval(()=>{p=Math.min(100,p+4);$('#rp').textContent=p+'%';$('#rg').style.strokeDashoffset=326.7*(1-p/100);steps.forEach((s,i)=>s.classList.toggle('on',p>=(i+1)*25-5))},120));later(()=>render('sim'),3600)}
+ if(name==='busca'&&$('#ln')){const ln=$('#ln'),om=$('#om');const up=()=>om.href='https://www.google.com/maps/search/'+encodeURIComponent(ln.value.trim());ln.addEventListener('input',up);up()}
  if(name==='placa')drawQR();
  if(name==='contato'){const f=$('#cf');f.addEventListener('input',()=>{let d=f.value.replace(/\D/g,'').slice(0,11);f.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d})}
 }
@@ -390,6 +394,7 @@ $('#qb').addEventListener('click',e=>{
  else if(a==='go')go(t.dataset.to);
  else if(a==='search')search();
  else if(a==='minus'||a==='plus'){S.qtd=Math.max(1,Math.min(20,S.qtd+(a==='plus'?1:-1)));$('#qv').textContent=S.qtd;$('#qt').textContent=brl(S.qtd*CFG.price)}
+ else if(a==='linkOk'){const n=$('#ln').value.trim(),l=$('#lk').value.trim(),m=l.match(/https?:\/\/[^\s]+/),u=m?m[0]:'',ok=/(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|g\.page|share\.google|maps\.google\.)/i.test(u);$('#ln').classList.toggle('bad',!n);$('#lk').classList.toggle('bad',!ok);if(!n||!ok){$('#er').classList.add('on');return}S.nome=n;S.end='';S.cidade='';S.place={id:'',link:u,nome:n};go('config')}
  else if(a==='manualOk'){const n=$('#mn').value.trim(),c=$('#mc').value.trim();$('#mn').classList.toggle('bad',!n);$('#mc').classList.toggle('bad',!c);if(!n||!c){$('#er').classList.add('on');return}S.nome=n;S.cidade=c;S.end=$('#me').value.trim();S.place=null;go('config')}
  else if(a==='contatoOk'){const n=$('#cn').value.trim(),f=$('#cf').value.trim(),ok=f.replace(/\D/g,'').length>=10;$('#cn').classList.toggle('bad',!n);$('#cf').classList.toggle('bad',!ok);if(!n||!ok){$('#er').classList.add('on');return}S.resp=n;S.fone=f;sendLead();next()}
 });
